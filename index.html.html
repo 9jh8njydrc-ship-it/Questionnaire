@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Questionnaire LIPT – Mémoire de médecine</title>
+<meta name="claude:search" content="Questionnaire LIPT en français sur les violences psychologiques au travail, pour un mémoire de médecine. Les participants répondent à tour de rôle sur le même appareil par cases à cocher. Un espace chercheur protégé par code permet de relire les fiches et d’exporter en CSV ou JSON. Interface médicale sobre, claire ou sombre.">
+<style>
+:root{--bg:#f2f6f7;--card:#fff;--ink:#14262e;--mut:#566a73;--line:#d3dfe2;--acc:#0b6b73;--on:#fff;--sel:#e2f1f2;--bad:#a32d2d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e191e;--card:#16252c;--ink:#e6eff1;--mut:#9fb2b9;--line:#2c4048;--acc:#5cc5cc;--on:#072427;--sel:#173a40;--bad:#ff9d94}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e191e;--card:#16252c;--ink:#e6eff1;--mut:#9fb2b9;--line:#2c4048;--acc:#5cc5cc;--on:#072427;--sel:#173a40;--bad:#ff9d94}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:42rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+h1,h2,h3{font-family:Charter,"Iowan Old Style",Georgia,serif;line-height:1.25;margin:.2em 0 .6em}
+h1{font-size:1.55rem}h2{font-size:1.3rem}h3{font-size:1.05rem;margin-top:1.5em}
+.mut{color:var(--mut);font-size:.92rem}.err{color:var(--bad);font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin:1rem 0}
+.warn{border-left:5px solid var(--bad)}
+button{font:inherit;font-weight:600;min-height:48px;padding:.55rem 1.1rem;border-radius:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}
+button.p{background:var(--acc);color:var(--on)}button.d{border-color:var(--bad);color:var(--bad)}button.w{width:100%;margin-top:.6rem}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}.row button{flex:1 1 9rem}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.it{display:flex;gap:.8rem;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:.75rem;margin:.45rem 0;cursor:pointer}
+.it:has(:checked){background:var(--sel);border-color:var(--acc)}
+.it input{width:1.4rem;height:1.4rem;flex:none;margin:.05rem 0 0;accent-color:var(--acc)}
+.it small{margin-left:auto;color:var(--mut);font-size:.75rem}
+.none{margin-top:1rem;border-style:dashed}
+.bar{display:flex;gap:5px;margin:.4rem 0 1rem}.bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}.bar i.on{background:var(--acc)}
+input[type=password],input[type=text],textarea{font:inherit;width:100%;padding:.6rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{font-size:.85rem;min-height:9rem}summary{cursor:pointer;font-weight:600;padding:.4rem 0}
+.big{text-align:center;padding:2rem 1rem}.code{font-size:2.6rem;font-weight:700;color:var(--acc);margin:.2em 0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KEY='lipt-fr-v1';
+const SEC=[['A','Relations de travail'],['B','Isolement systématique'],['C','Modification punitive des tâches'],['D','Attaques sur la personne'],['E','Violences et menaces de violence']];
+// Libellés PROVISOIRES : à vérifier (Accès chercheurs > Libellés des items).
+const DEF={
+A:`Un supérieur limite vos possibilités de vous exprimer
+On vous interrompt constamment
+Des collègues limitent vos possibilités de vous exprimer
+On crie contre vous ou on vous réprimande violemment
+Votre travail est critiqué en permanence
+Votre vie privée est critiquée en permanence
+Vous subissez un harcèlement par téléphone
+Vous recevez des menaces verbales
+Vous recevez des menaces écrites
+On refuse le contact avec vous par des regards ou des gestes méprisants
+On refuse le contact par des allusions, sans rien vous dire directement`,
+B:`On ne vous parle plus
+On refuse que vous adressiez la parole aux autres
+On vous installe à un poste à l’écart de vos collègues
+On interdit à vos collègues de vous parler
+On fait comme si vous n’existiez pas
+On ne communique avec vous que par écrit`,
+C:`On ne vous confie aucune tâche ou on vous retire tout travail
+On vous confie des tâches inutiles ou sans intérêt
+On vous confie des tâches très inférieures à vos compétences
+On vous donne sans cesse de nouvelles tâches
+On vous confie des tâches humiliantes
+On vous confie des tâches très supérieures à vos compétences pour vous discréditer`,
+D:`On dit du mal de vous dans votre dos
+On fait courir des rumeurs sur vous
+On vous ridiculise
+On vous fait passer pour une personne atteinte d’un trouble mental
+On veut vous contraindre à un examen psychiatrique
+On se moque d’un handicap ou d’une particularité physique
+On imite vos gestes, votre démarche ou votre voix pour vous ridiculiser
+On attaque vos convictions politiques ou religieuses
+On se moque de votre vie privée
+On se moque de vos origines ou de votre nationalité
+On vous oblige à un travail qui heurte votre conscience
+On juge votre travail de façon injuste et blessante
+On remet sans cesse en question vos décisions
+On vous injurie en termes obscènes ou dégradants
+On vous fait des avances ou des propos à connotation sexuelle`,
+E:`On vous contraint à des tâches nuisibles à votre santé
+On vous menace de violences physiques
+On use contre vous d’une violence légère, à titre d’avertissement
+Vous subissez des maltraitances physiques
+On vous occasionne volontairement des frais pour vous nuire
+On cause des dégâts à votre domicile ou à votre poste de travail
+Vous subissez une agression sexuelle`};
+
+let S={records:[],draft:null,counter:0,pinOn:true,pin:'1234',items:null};
+let canSave=true,view='home',step=0,edit=null,next=null,note='',dl=null;
+try{const raw=localStorage.getItem(KEY);if(raw)S={...S,...JSON.parse(raw)};localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test')}catch(e){canSave=false}
+if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+function persist(){if(!canSave)return false;try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){canSave=false;return false}}
+
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const items=k=>(S.items||Object.fromEntries(Object.entries(DEF).map(([a,v])=>[a,v.split('\n')])))[k];
+const code=(k,i)=>k+String(i+1).padStart(2,'0');
+const count=(r,k)=>items(k).filter((_,i)=>r.checked[code(k,i)]).length;
+const answered=(r,k)=>!!r.none[k]||count(r,k)>0;
+const total=r=>SEC.reduce((n,[k])=>n+count(r,k),0);
+const hasData=r=>SEC.some(([k])=>answered(r,k));
+const now=()=>new Date().toISOString();
+const when=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+const btn=(a,label,cls='',v='')=>`<button type="button" class="${cls}" data-a="${a}" data-v="${v}">${label}</button>`;
+function archive(){const d=S.draft;if(d){if(hasData(d)){d.status='incomplet';delete d.step;S.records.push(d)}else S.counter--}S.draft=null;persist()}
+
+function list(r,k){return items(k).map((t,i)=>{const c=code(k,i);return `<label class="it"><input type="checkbox" data-s="${k}" data-c="${c}" ${r.checked[c]?'checked':''}><span>${esc(t)}</span><small>${c}</small></label>`}).join('')+`<label class="it none"><input type="checkbox" data-n="${k}" ${r.none[k]?'checked':''}><span>Aucune de ces situations</span></label>`}
+
+const V={
+home(){const ok=S.records.filter(r=>r.status==='complet').length,inc=S.records.length-ok;
+return `<h1>Questionnaire LIPT (version française) — Mémoire de médecine (7ᵉ année)</h1>
+<p>Avez-vous été confronté(e) au travail aux situations proposées <strong>au cours des 12 derniers mois</strong> ? Cochez toutes celles qui vous concernent.</p>
+<div class="box big"><div class="code">${ok}</div>${ok>1?'répondants enregistrés':'répondant enregistré'}${inc?`<div class="mut">et ${inc} fiche(s) incomplète(s)</div>`:''}</div>
+${S.draft&&hasData(S.draft)?`<div class="box warn"><strong>Saisie interrompue (${S.draft.id}).</strong><div class="mut">Ses réponses restent masquées. La reprise est réservée à la même personne.</div>${btn('resume','Reprendre cette saisie','w')}</div>`:''}
+${btn('start','Nouveau participant','p w')}${btn('research','Accès chercheurs / Fin de session','w')}`},
+intro(){return `<div class="box big"><p>Votre code anonyme</p><div class="code">${S.draft.id}</div><p>Ne saisissez pas votre nom. Vos réponses ne seront pas affichées au participant suivant.</p><p class="mut">5 rubriques. Pour chacune, cochez les situations vécues au travail au cours des 12 derniers mois, ou « Aucune de ces situations ».</p></div>${btn('go','Commencer','p w')}${btn('cancel','Retour à l’accueil','w')}`},
+section(){const [k,name]=SEC[step];
+return `<div class="mut">Participant ${S.draft.id}, rubrique ${step+1} sur 5</div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${step+1}">${SEC.map((_,i)=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>
+<h2>${name}</h2><p class="mut">Au travail, au cours des 12 derniers mois, avez-vous été confronté(e) à ces situations ?</p>${list(S.draft,k)}
+<p class="err" id="err" role="alert"></p><div class="row">${step?btn('prev','Précédent'):''}${btn('next',step<4?'Suivant':'Vérifier','p')}</div>`},
+review(){return `<h2>Dernière vérification</h2><p>Une fois validées, vos réponses ne seront plus visibles sur cet écran.</p>${SEC.map(([k,n],i)=>`<div class="box"><strong>${n}</strong><div class="mut">${S.draft.none[k]?'Aucune situation':count(S.draft,k)+' situation(s) cochée(s)'}</div>${btn('jump','Modifier','w',i)}</div>`).join('')}${btn('submit','Valider ma participation','p w')}`},
+done(){return `<div class="box big"><div class="code">✓</div><h2>${canSave?'Réponses enregistrées':'Réponses conservées, mais non sauvegardées'}</h2><p>${canSave?'Merci pour votre participation.':'Prévenez l’enquêteur avant que cette page soit fermée.'}</p><p><strong>Passez maintenant l’appareil au participant suivant.</strong></p></div>${btn('home','Terminer','p w')}`},
+pin(){return `<h2>Accès réservé</h2><label for="pin">Code PIN</label><input type="password" id="pin" inputmode="numeric" autocomplete="off"><p class="err" id="err" role="alert"></p><div class="row">${btn('home','Retour')}${btn('unlock','Valider','p')}</div>`},
+admin(){return `<h2>Espace chercheurs</h2>${btn('home','Verrouiller et revenir à l’accueil','p w')}
+<h3>Participants (${S.records.length})</h3>${S.records.map(r=>`<div class="box"><strong>${r.id}</strong> <span class="mut">${r.status}, ${total(r)} case(s), ${when(r.created)}</span>${btn('open','Ouvrir la fiche','w',r.id)}</div>`).join('')||'<p class="mut">Aucune fiche pour le moment. Lancez un nouveau participant depuis l’accueil.</p>'}
+<h3>Exporter</h3><div class="row">${btn('csv','Exporter en CSV','p')}${btn('json','Exporter en JSON')}</div><p id="msg" class="mut" role="status"></p><textarea id="out" readonly hidden aria-label="Contenu à copier"></textarea>
+<h3>Code d’accès</h3><label class="it"><input type="checkbox" id="pon" ${S.pinOn?'checked':''}><span>Protéger l’espace chercheurs par un code</span></label><input type="text" id="pnew" inputmode="numeric" autocomplete="off" placeholder="Nouveau code (4 à 8 chiffres)" aria-label="Nouveau code">${btn('savepin','Enregistrer le réglage','w')}<p id="pmsg" class="mut" role="status"></p>
+<details><summary>Libellés des items (coller / vérifier)</summary><p class="mut">${S.items?'Libellés personnalisés.':'<span class="err">Libellés provisoires : à vérifier avant diffusion.</span>'} Une situation par ligne ; la numérotation collée est retirée et les codes (A01, A02…) sont réattribués. ${S.records.length?'Des réponses existent : corrigez le texte sans changer le nombre ni l’ordre des lignes.':''}</p>${SEC.map(([k,n])=>`<label for="t${k}">${k}. ${n}</label><textarea id="t${k}">${esc(items(k).join('\n'))}</textarea>`).join('')}${btn('saveitems','Enregistrer les libellés','w')}<p id="imsg" class="mut" role="status"></p></details>
+<h3>Réinitialisation</h3>${btn('reset1','Effacer toutes les réponses…','d w')}<div id="rz" class="box warn" hidden><p>Exportez d’abord vos données. Cette action est définitive. Tapez <strong>EFFACER</strong> pour confirmer.</p><input type="text" id="rtxt" autocomplete="off" aria-label="Tapez EFFACER">${btn('reset2','Supprimer définitivement','d w')}${btn('admin','Annuler','w')}</div>`},
+detail(){return `<h2>Fiche ${edit.id}</h2><p class="mut">${edit.status}, créée le ${when(edit.created)}, modifiée le ${when(edit.updated)}</p>${SEC.map(([k,n])=>`<h3>${n}</h3>${list(edit,k)}`).join('')}<div class="row">${btn('admin','Retour sans enregistrer')}${btn('saveedit','Enregistrer les modifications','p')}</div>`}
+};
+function show(v){view=v;const w=canSave?'':'<div class="box warn" role="alert"><strong>Sauvegarde locale indisponible.</strong> Les réponses seront perdues à la fermeture : exportez-les en JSON avant de quitter.</div>';app.innerHTML=w+V[v]();window.scrollTo(0,0)}
+
+function csv(){const cols=SEC.flatMap(([k])=>items(k).map((_,i)=>[k,code(k,i)]));
+const head=['participant','statut','cree_le','modifie_le',...SEC.map(([k])=>'total_'+k),'total',...cols.map(c=>c[1])];
+const rows=S.records.map(r=>[r.id,r.status,r.created,r.updated,...SEC.map(([k])=>answered(r,k)?count(r,k):''),total(r),...cols.map(([k,c])=>r.checked[c]?1:answered(r,k)?0:'')]);
+return '\ufeff'+[head,...rows].map(x=>x.join(';')).join('\r\n')}
+function json(){return JSON.stringify({titre:'Questionnaire LIPT (version française)',periode:'12 derniers mois',exporte_le:now(),libelles_personnalises:!!S.items,items:Object.fromEntries(SEC.flatMap(([k,n])=>items(k).map((t,i)=>[code(k,i),{rubrique:n,libelle:t}]))),participants:S.records},null,2)}
+async function save(ext,data){const name=`lipt_reponses_${now().slice(0,10)}.${ext}`,msg=$('msg'),out=$('out');
+const fail=()=>{msg.textContent='Téléchargement non effectué. Copiez le contenu ci-dessous dans un fichier .'+ext+'.';out.hidden=false;out.value=data.replace('\ufeff','');out.select()};
+try{if(window.claude&&window.claude.use){if(!dl)return fail();await dl.save({filename:name,data})}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:ext==='csv'?'text/csv;charset=utf-8':'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}msg.textContent='Export lancé : '+name}catch(e){fail()}}
+const guard=f=>{if(S.pinOn){next=f;show('pin')}else f()};
+
+const A={
+home(){edit=null;show('home')},
+start(){archive();S.counter++;S.draft={id:'P'+String(S.counter).padStart(2,'0'),status:'en cours',created:now(),updated:now(),checked:{},none:{},step:0};persist();show('intro')},
+cancel(){archive();show('home')},
+go(){step=0;show('section')},
+resume(){guard(()=>{step=S.draft.step||0;show('section')})},
+prev(){step--;S.draft.step=step;persist();show('section')},
+next(){if(!answered(S.draft,SEC[step][0])){$('err').textContent='Cochez au moins une situation, ou « Aucune de ces situations ».';$('err').scrollIntoView({block:'center'});return}
+if(step<4){step++;S.draft.step=step;persist();show('section')}else{const miss=SEC.findIndex(([k])=>!answered(S.draft,k));if(miss<0)show('review');else{step=miss;show('section')}}},
+jump(i){step=+i;show('section')},
+submit(){const d=S.draft;d.status='complet';d.updated=now();delete d.step;S.records.push(d);S.draft=null;persist();show('done')},
+research(){guard(()=>{archive();show('admin')})},
+unlock(){if($('pin').value===S.pin){const f=next;next=null;f()}else{$('err').textContent='Code incorrect.';$('pin').value=''}},
+admin(){edit=null;show('admin')},
+open(id){edit=JSON.parse(JSON.stringify(S.records.find(r=>r.id===id)));show('detail')},
+saveedit(){edit.status=SEC.every(([k])=>answered(edit,k))?'complet':'incomplet';edit.updated=now();S.records=S.records.map(r=>r.id===edit.id?edit:r);persist();A.admin()},
+csv(){save('csv',csv())},
+json(){save('json',json())},
+savepin(){const v=$('pnew').value.trim();if(v&&!/^\d{4,8}$/.test(v)){$('pmsg').textContent='Le code doit contenir 4 à 8 chiffres.';return}S.pinOn=$('pon').checked;if(v)S.pin=v;persist();$('pnew').value='';$('pmsg').textContent=S.pinOn?'Protection activée.':'Protection désactivée : les participants pourront ouvrir cet espace.'},
+saveitems(){const o={};for(const [k,n] of SEC){o[k]=$('t'+k).value.split('\n').map(l=>l.replace(/^\s*(?:[•☐□*-]\s*)?(?:[A-E]?\d{1,3}(?:\s*[.):|–-]\s*|\s+))?/,'').trim()).filter(Boolean);
+if(!o[k].length||(S.records.length&&o[k].length!==items(k).length)){$('imsg').textContent=`Rubrique « ${n} » : ${S.records.length?items(k).length+' lignes attendues, '+o[k].length+' trouvées':'au moins une ligne est nécessaire'}. Rien n’a été modifié.`;return}}
+S.items=o;persist();for(const [k] of SEC)$('t'+k).value=o[k].join('\n');$('imsg').textContent='Libellés enregistrés.'},
+reset1(){$('rz').hidden=false;$('rtxt').focus()},
+reset2(){if($('rtxt').value.trim().toUpperCase()!=='EFFACER'){$('rtxt').placeholder='Tapez EFFACER';$('rtxt').value='';return}S.records=[];S.draft=null;S.counter=0;persist();show('admin')}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v)});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')A.unlock()});
+app.addEventListener('change',e=>{const t=e.target,r=view==='detail'?edit:S.draft,{c,s,n}=t.dataset;if(!c&&!n)return;
+if(c){if(t.checked){r.checked[c]=true;delete r.none[s];app.querySelector(`[data-n="${s}"]`).checked=false}else delete r.checked[c]}
+else if(t.checked){r.none[n]=true;app.querySelectorAll(`[data-s="${n}"]`).forEach(x=>{x.checked=false;delete r.checked[x.dataset.c]})}else delete r.none[n];
+if(view==='section'){r.updated=now();persist()}});
+show('home');
+</script>
+</body>
+</html>
